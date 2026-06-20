@@ -1,0 +1,29 @@
+# /etc/systemd/system/lpnu-connect.service
+#
+# systemd unit to keep the docker-compose stack alive across reboots /
+# host crashes. Install with:
+#
+#   sudo cp deploy/systemd-lpnu-connect.service /etc/systemd/system/lpnu-connect.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now lpnu-connect
+#
+# Logs:
+#   sudo journalctl -u lpnu-connect -f
+
+[Unit]
+Description=LPNU Connect API (docker compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/lpnu-connect
+EnvironmentFile=/opt/lpnu-connect/.env
+ExecStart=/usr/bin/docker compose -f docker-compose.prod.yml --env-file .env up -d
+ExecStop=/usr/bin/docker compose -f docker-compose.prod.yml --env-file .env down
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

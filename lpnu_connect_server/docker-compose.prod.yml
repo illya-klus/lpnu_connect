@@ -1,0 +1,96 @@
+# Production docker-compose for a single t3.micro EC2 (1 vCPU / 1 GB RAM).
+#
+# Usage on the EC2 host:
+#   sudo docker compose -f docker-compose.prod.yml --env-file .env up -d
+#
+# nginx on the host terminates TLS, serves the static SPA, and proxies
+# /api/* to this api container on 127.0.0.1:8000.
+# Neither the api nor postgres port is exposed publicly.
+
+services:
+  api:
+    image: lpnu-connect-server:latest
+    build:
+      context: .
+    container_name: lpnu_connect_api
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+      DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      FRONTEND_URL: ${FRONTEND_URL}
+      # Email is optional — if SMTP_SERVER is empty, all email sends are no-ops.
+      SMTP_SERVER: ${SMTP_SERVER:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAILS_FROM_EMAIL: ${EMAILS_FROM_EMAIL:-noreply@lpnu.network}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-5}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    # Hard ceiling so a runaway api can't starve postgres.
+    mem_limit: 400m
+    mem_reservation: 250m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: lpnu_connect_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lpnu_connect}
+      POSTGRES_USER: ${POSTGRES_USER:-lpnu_connect}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - lpnu_connect_pgdata:/var/lib/postgresql/data
+      - ./backups:/backups:rw
+    # Tighten Postgres memory for a 1 GB host.
+    command:
+      - postgres
+      - "-c"
+      - "shared_buffers=128MB"
+      - "-c"
+      - "work_mem=4MB"
+      - "-c"
+      - "maintenance_work_mem=64MB"
+      - "-c"
+      - "effective_cache_size=256MB"
+      - "-c"
+      - "max_connections=30"
+      - "-c"
+      - "wal_buffers=4MB"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 350m
+    mem_reservation: 200m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  lpnu_connect_pgdata:

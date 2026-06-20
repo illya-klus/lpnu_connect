@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lpnu_connect
+          POSTGRES_PASSWORD: lpnu_connect
+          POSTGRES_DB: lpnu_connect
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd "pg_isready -U lpnu_connect -d lpnu_connect"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://lpnu_connect:lpnu_connect@localhost:5435/lpnu_connect
+      JWT_SECRET_KEY: ci-secret-do-not-use-in-prod-but-long-enough-32chars
+      APP_ENV: development
+      ALLOWED_ORIGINS: http://localhost:3000
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dev.txt asgi-lifespan
+
+      - name: Lint (flake8)
+        run: python -m flake8 app/ --max-line-length=120 --extend-ignore=E501,W503,E203
+        continue-on-error: true
+
+      - name: Compile all modules
+        run: python -m compileall app
+
+      - name: Validate Alembic heads (single head)
+        run: |
+          heads=$(python -m alembic heads | grep -v "^INFO" | wc -l | tr -d ' ')
+          if [ "$heads" -gt 1 ]; then echo "Multiple alembic heads detected"; exit 1; fi
+
+      - name: Run migrations against Postgres
+        run: python -m alembic upgrade head
+
+      - name: Verify no schema drift
+        run: |
+          out=$(python -m alembic check 2>&1) || true
+          if echo "$out" | grep -q "New upgrade operations detected"; then
+            echo "::error::Schema drift detected — model definitions don't match migrations:"
+            echo "$out"
+            exit 1
+          fi
+          echo "$out"
+
+      - name: Run tests with coverage
+        run: |
+          python -m pytest \
+            --cov=app \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --tb=short
+
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          if-no-files-found: ignore
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build -t lpnu-connect-server:ci .

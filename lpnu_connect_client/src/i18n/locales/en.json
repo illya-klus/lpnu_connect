@@ -1,0 +1,130 @@
+{
+  "header": {
+    "signIn": "Sign in",
+    "joinNow": "Join now",
+    "openApp": "Open app"
+  },
+  "landing": {
+    "badge": "For LPNU students",
+    "heroTitleLine1": "Your campus.",
+    "heroTitleLine2": "One feed.",
+    "heroSub": "Posts, communities, schedules, lab partners — all in one place instead of a dozen group chats.",
+    "ctaJoin": "Join LPNU Connect",
+    "ctaSignIn": "Sign in",
+    "ctaGoFeed": "Go to feed",
+    "ctaContinueFeed": "Continue to feed",
+    "ctaCreateAccount": "Create account",
+    "ctaGetStarted": "Get started",
+    "whatsInside": "What's inside",
+    "whatsInsideSub": "Posts in the middle, shortcuts on the sides, search up top. No ads, no algorithm.",
+    "features": {
+      "feed": {
+        "title": "Feed",
+        "body": "Posts from your group, faculty, and clubs. Likes, comments, reposts.",
+        "badge": "live"
+      },
+      "profile": {
+        "title": "Profiles",
+        "body": "Faculty, group, interests, contacts. Find classmates and people you know.",
+        "badge": "public"
+      },
+      "communities": {
+        "title": "Communities",
+        "body": "Dorms, faculties, clubs. Files, plans, friends — all together.",
+        "badge": "open"
+      },
+      "chat": {
+        "title": "Chat",
+        "body": "Direct messages without endless threads. Just the things you need.",
+        "badge": "dm"
+      },
+      "calendar": {
+        "title": "Calendar",
+        "body": "Deadlines, events, lectures. One screen instead of three tabs.",
+        "badge": "sync"
+      }
+    },
+    "stats": {
+      "faculties": "faculties onboarding first",
+      "groups": "study groups already in",
+      "free": "free for LPNU students"
+    },
+    "finalCta": {
+      "titleAuth": "Pick up where you left off.",
+      "titleAnon": "Join the network.",
+      "subAuth": "Your feed is waiting.",
+      "subAnon": "Sign in or create an account to get started."
+    },
+    "howItWorks": {
+      "title": "How it works",
+      "sub": "Three steps and you're inside the network.",
+      "step1Tag": "Step 1",
+      "step1Title": "Create an account",
+      "step1Body": "Sign up with your university email. Fill in your faculty, group, and year.",
+      "step2Tag": "Step 2",
+      "step2Title": "Find your people",
+      "step2Body": "Follow your group, faculty, department, and interest-based communities.",
+      "step3Tag": "Step 3",
+      "step3Title": "Stay connected",
+      "step3Body": "Feed posts, direct chat, schedule, profiles — all in one place."
+    },
+    "compare": {
+      "title": "Instead of 14 group chats",
+      "sub": "Everything scattered around today, in one place.",
+      "beforeTitle": "Today",
+      "before": [
+        "Six chats on Telegram, four on Viber",
+        "Important things drown between memes",
+        "Schedule on the university site, deadlines in one chat, announcements in another",
+        "No idea who from your group made it to class"
+      ],
+      "afterTitle": "With LPNU Connect",
+      "after": [
+        "One feed with posts from your group, faculty, and clubs",
+        "Profiles for classmates and friends",
+        "Calendar with deadlines and events",
+        "Direct messages without endless threads"
+      ]
+    },
+    "faq": {
+      "title": "Common questions",
+      "items": [
+        {
+          "q": "Is this the official university site?",
+          "a": "No. This is a student project for Lviv Polytechnic students. No official connection with the administration."
+        },
+        {
+          "q": "Do I need a university email?",
+          "a": "During beta, any email works. Eventually we'll add @lpnu.ua verification."
+        },
+        {
+          "q": "Who sees my posts?",
+          "a": "Depends on the scope you pick when posting: global, faculty, group, or a specific community."
+        },
+        {
+          "q": "Is there a mobile app?",
+          "a": "Web only for now. The UI is responsive — it works the same on a phone as on a laptop."
+        },
+        {
+          "q": "Where is my data stored?",
+          "a": "On our own server. Not shared with third parties, no ads, no feed algorithm."
+        }
+      ]
+    },
+    "footer": {
+      "tagline": "A student network for Lviv Polytechnic National University. Built by students.",
+      "product": "Product",
+      "feed": "Feed",
+      "communities": "Communities",
+      "schedule": "Schedule",
+      "labs": "Lab requests",
+      "account": "Account",
+      "signIn": "Sign in",
+      "createAccount": "Create account",
+      "contact": "Contact",
+      "github": "GitHub",
+      "location": "Lviv, Ukraine"
+    },
+    "language": "Language"
+  }
+}
